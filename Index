@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โพสต์ปัง (PostPang) - Prototype V4.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #f97316, #ea580c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-link {
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 8px 0;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #f97316;
+            border-bottom-color: #f97316;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .kpi-card, .pricing-card, .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        }
+        .pricing-card {
+             transition: all 0.3s ease;
+        }
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .chart-bar {
+            background-color: #fb923c; /* orange-400 */
+            transition: height 0.5s ease-out;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        .modal-overlay.visible {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <div class="flex justify-between items-center py-2">
+                <div class="text-2xl font-bold gradient-text nav-link !border-transparent" onclick="showPage('app')">โพสต์ปัง</div>
+                <div class="hidden md:flex items-center space-x-6 text-lg">
+                    <span class="nav-link" data-page="app">สร้างแคปชั่น</span>
+                    <span class="nav-link" data-page="pricing">แพ็กเกจราคา</span>
+                    <span class="nav-link" data-page="dashboard">แดชบอร์ด</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button class="text-gray-600 hover:text-orange-600 font-bold py-2 px-4 rounded-lg transition" onclick="showPage('login')">เข้าสู่ระบบ</button>
+                    <button class="bg-orange-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-orange-700 transition" onclick="showPage('signup')">สมัครใช้งาน</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mx-auto px-4 py-8 md:py-12">
+        <!-- App Page -->
+        <div id="page-app" class="page active max-w-2xl mx-auto">
+            <header class="text-center mb-8">
+                <h1 class="text-4xl md:text-5xl font-bold">สร้างแคปชั่นสุดปังด้วย AI</h1>
+                <p class="text-gray-500 mt-2 text-lg">แค่ใส่ข้อมูลสินค้า แล้วให้ AI ช่วยคิดแคปชั่นและแฮชแท็กให้คุณ!</p>
+            </header>
+            <main class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border border-gray-200">
+                <div class="space-y-6">
+                    <div>
+                        <label for="productName" class="block text-lg font-medium text-gray-700 mb-2">1. ชื่อสินค้าของคุณ</label>
+                        <input type="text" id="productName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition" placeholder="เช่น ลิปสติกสีแดงกำมะหยี่, กางเกงยีนส์ขากระบอก">
+                    </div>
+                    <div>
+                        <label for="productFeatures" class="block text-lg font-medium text-gray-700 mb-2">2. บอกจุดเด่นของสินค้า (ยิ่งเยอะ ยิ่งดี)</label>
+                        <textarea id="productFeatures" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition" placeholder="เช่น ติดทนนาน 12 ชม., กันน้ำ, เนื้อผ้าใส่สบาย, ผลิตจากสารสกัดธรรมชาติ"></textarea>
+                    </div>
+                    <div>
+                        <label for="writingStyle" class="block text-lg font-medium text-gray-700 mb-2">3. เลือกสไตล์การเขียน</label>
+                        <select id="writingStyle" class="w-full p-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition">
+                            <option>ทั่วไป</option>
+                            <option>สนุกสนาน / ตลก</option>
+                            <option>หรูหรา / พรีเมียม</option>
+                            <option>จริงใจ / เป็นกันเอง</option>
+                            <option>กระตุ้นยอดขาย (Hard-sell)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button id="generateBtn" class="w-full bg-orange-600 text-white text-xl font-bold py-4 px-6 rounded-lg hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-300 transition-all duration-300 ease-in-out transform hover:scale-105">
+                            ✨ สร้างแคปชั่นสุดปัง
+                        </button>
+                    </div>
+                </div>
+            </main>
+            <div id="loader" class="text-center py-10 hidden">...</div>
+            <div id="results-container" class="mt-10 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">แคปชั่นที่ AI แนะนำ</h2>
+                <section id="results"></section>
+            </div>
+        </div>
+
+        <!-- Pricing Page -->
+        <div id="page-pricing" class="page max-w-4xl mx-auto">
+             <header class="text-center mb-12">
+                <h1 class="text-4xl md:text-5xl font-bold">แพ็กเกจที่ใช่สำหรับคุณ</h1>
+                <p class="text-gray-500 mt-2 text-lg">เริ่มต้นฟรี หรืออัปเกรดเพื่อปลดล็อกพลังทั้งหมดของ "โพสต์ปัง"</p>
+            </header>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="pricing-card border-2 border-gray-200 rounded-2xl p-8 flex flex-col">
+                    <h2 class="text-2xl font-bold">ทดลองปัง</h2>
+                    <p class="text-gray-500 mt-2">สำหรับผู้เริ่มต้นและทดลองใช้งาน</p>
+                    <div class="my-8"><span class="text-5xl font-bold">฿0</span><span class="text-gray-500">/ ตลอดชีพ</span></div>
+                    <ul class="space-y-4 text-lg flex-grow">
+                        <li class="flex items-center"><svg class="w-6 h-6 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>สร้างแคปชั่น 10 ครั้ง/เดือน</li>
+                        <li class="flex items-center"><svg class="w-6 h-6 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>สไตล์การเขียน "ทั่วไป"</li>
+                    </ul>
+                    <button class="mt-8 w-full bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-lg">แพ็กเกจปัจจุบันของคุณ</button>
+                </div>
+                <div class="pricing-card border-2 border-orange-500 rounded-2xl p-8 flex flex-col relative">
+                    <div class="absolute top-0 -translate-y-1/2 bg-orange-500 text-white text-sm font-bold px-4 py-1 rounded-full">แนะนำ</div>
+                    <h2 class="text-2xl font-bold">ปังไม่ยั้ง</h2>
+                    <p class="text-gray-500 mt-2">สำหรับมืออาชีพและคนที่ต้องการโต</p>
+                    <div class="my-8"><span class="text-5xl font-bold">฿199</span><span class="text-gray-500">/ เดือน</span></div>
+                    <ul class="space-y-4 text-lg flex-grow">
+                        <li class="flex items-center"><svg class="w-6 h-6 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>สร้างแคปชั่น <span class="font-bold ml-1">ไม่จำกัด</span></li>
+                        <li class="flex items-center"><svg class="w-6 h-6 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>ปลดล็อกทุกสไตล์การเขียน</li>
+                        <li class="flex items-center"><svg class="w-6 h-6 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>AI ช่วยคิดแฮชแท็ก</li>
+                        <li class="flex items-center"><svg class="w-6 h-6 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>บันทึกแคปชั่นที่ชอบ</li>
+                    </ul>
+                    <button id="upgradeBtn" class="mt-8 w-full bg-orange-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-orange-700 transition">อัปเกรดเป็น Pro</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="page-login" class="page max-w-md mx-auto">
+            <div class="bg-white p-8 rounded-2xl shadow-lg">
+                <h2 class="text-3xl font-bold text-center mb-2">ยินดีต้อนรับกลับมา!</h2>
+                <p class="text-center text-gray-500 mb-8">เข้าสู่ระบบเพื่อใช้งานต่อ</p>
+                <form class="space-y-6">
+                    <div>
+                        <label for="login-email" class="block text-lg font-medium text-gray-700">อีเมล</label>
+                        <input type="email" id="login-email" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-lg font-medium text-gray-700">รหัสผ่าน</label>
+                        <input type="password" id="login-password" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <button type="submit" class="w-full bg-orange-600 text-white text-xl font-bold py-3 px-6 rounded-lg hover:bg-orange-700 transition">เข้าสู่ระบบ</button>
+                </form>
+                <p class="text-center mt-6 text-gray-600">ยังไม่มีบัญชี? <span class="font-bold text-orange-600 hover:underline cursor-pointer" onclick="showPage('signup')">สมัครใช้งานเลย</span></p>
+            </div>
+        </div>
+
+        <!-- Sign Up Page -->
+        <div id="page-signup" class="page max-w-md mx-auto">
+            <div class="bg-white p-8 rounded-2xl shadow-lg">
+                <h2 class="text-3xl font-bold text-center mb-2">สร้างบัญชี "โพสต์ปัง"</h2>
+                <p class="text-center text-gray-500 mb-8">เริ่มต้นใช้งานฟรีได้ใน 1 นาที!</p>
+                <form class="space-y-6">
+                    <div>
+                        <label for="signup-email" class="block text-lg font-medium text-gray-700">อีเมล</label>
+                        <input type="email" id="signup-email" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div>
+                        <label for="signup-password" class="block text-lg font-medium text-gray-700">สร้างรหัสผ่าน</label>
+                        <input type="password" id="signup-password" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <button type="submit" class="w-full bg-orange-600 text-white text-xl font-bold py-3 px-6 rounded-lg hover:bg-orange-700 transition">สร้างบัญชีใช้งานฟรี</button>
+                </form>
+                <p class="text-center mt-6 text-gray-600">มีบัญชีอยู่แล้ว? <span class="font-bold text-orange-600 hover:underline cursor-pointer" onclick="showPage('login')">เข้าสู่ระบบที่นี่</span></p>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="page-dashboard" class="page max-w-6xl mx-auto">
+            <header class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">แดชบอร์ดภาพรวมธุรกิจ</h1>
+                <p class="text-gray-500">ข้อมูลอัปเดตล่าสุด: 7 สิงหาคม 2568</p>
+            </header>
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="kpi-card">
+                    <h2 class="text-gray-500 text-lg">ผู้ใช้งานทั้งหมด</h2>
+                    <p class="text-4xl font-bold mt-2">1,258</p>
+                    <p class="text-green-500 text-sm mt-1">+120 ในสัปดาห์นี้</p>
+                </div>
+                <div class="kpi-card">
+                    <h2 class="text-gray-500 text-lg">รายได้รวม</h2>
+                    <p class="text-4xl font-bold mt-2">฿15,742</p>
+                    <p class="text-green-500 text-sm mt-1">+฿2,500 ในสัปดาห์นี้</p>
+                </div>
+                <div class="kpi-card">
+                    <h2 class="text-gray-500 text-lg">สมาชิก "ปังไม่ยั้ง" (Pro)</h2>
+                    <p class="text-4xl font-bold mt-2">79</p>
+                    <p class="text-green-500 text-sm mt-1">+12 คนในสัปดาห์นี้</p>
+                </div>
+                <div class="kpi-card">
+                    <h2 class="text-gray-500 text-lg">อัตราการอัปเกรด (Conversion)</h2>
+                    <p class="text-4xl font-bold mt-2">6.28%</p>
+                    <p class="text-gray-500 text-sm mt-1">จากผู้ใช้ทั้งหมด</p>
+                </div>
+            </section>
+             <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+                    <h3 class="text-xl font-bold mb-4">รายได้รายเดือน (บาท)</h3>
+                    <div class="h-80 flex items-end justify-around space-x-2" id="chart-container"></div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-xl font-bold mb-4">กลุ่มลูกค้าตามจังหวัด</h3>
+                    <div class="relative w-full h-80">
+                        <svg class="w-full h-full" viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M150 0 L160 20 L180 30 L190 50 L200 80 L210 120 L200 160 L180 200 L170 250 L160 300 L150 350 L140 400 L130 450 L120 500 L110 480 L100 450 L90 420 L80 380 L90 340 L100 300 L110 260 L120 220 L130 180 L140 140 L145 100 L150 50 Z" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1"/>
+                            <circle cx="165" cy="260" r="15" fill="rgba(234, 88, 12, 0.6)" />
+                            <circle cx="155" cy="80" r="10" fill="rgba(234, 88, 12, 0.5)" />
+                            <circle cx="110" cy="460" r="8" fill="rgba(234, 88, 12, 0.4)" />
+                            <circle cx="200" cy="150" r="6" fill="rgba(234, 88, 12, 0.3)" />
+                        </svg>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Checkout Modal -->
+        <div id="checkoutModal" class="modal-overlay">
+            <!-- Modal Content from V3.0 -->
+        </div>
+    </div>
+
+    <script>
+    // --- Page Navigation ---
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('.nav-link[data-page]');
+
+    function showPage(pageId) {
+        pages.forEach(p => p.classList.remove('active'));
+        const activePage = document.getElementById(`page-${pageId}`);
+        if(activePage) activePage.classList.add('active');
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.dataset.page === pageId) {
+                link.classList.add('active');
+            }
+        });
+        window.scrollTo(0, 0);
+    }
+    
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            const pageId = e.currentTarget.dataset.page;
+            if(pageId) showPage(pageId);
+        });
+    });
+
+    // Initial page load
+    showPage('app');
+
+    // Chart Generation (for dashboard)
+    function generateChart() {
+        const chartData = [
+            { month: 'เม.ย.', revenue: 3200 }, { month: 'พ.ค.', revenue: 4500 },
+            { month: 'มิ.ย.', revenue: 6800 }, { month: 'ก.ค.', revenue: 11200 },
+            { month: 'ส.ค.', revenue: 15742 },
+        ];
+        const maxRevenue = Math.max(...chartData.map(d => d.revenue));
+        const chartContainer = document.getElementById('chart-container');
+        if(!chartContainer || chartContainer.children.length > 0) return;
+
+        chartData.forEach(data => {
+            const barHeight = (data.revenue / maxRevenue) * 100;
+            const bar = document.createElement('div');
+            bar.className = 'chart-bar w-1/5 rounded-t-md';
+            bar.style.height = '0%';
+            bar.setAttribute('title', `฿${data.revenue.toLocaleString()}`);
+            chartContainer.appendChild(bar);
+            setTimeout(() => { bar.style.height = `${barHeight}%`; }, 100);
+        });
+    }
+    
+    const dashboardObserver = new MutationObserver((mutations) => {
+        if (document.getElementById('page-dashboard').classList.contains('active')) {
+            generateChart();
+        }
+    });
+    dashboardObserver.observe(document.getElementById('page-dashboard'), { attributes: true });
+
+    // Simplified App Logic for demonstration
+    const generateBtn = document.getElementById('generateBtn');
+    if(generateBtn) {
+        generateBtn.addEventListener('click', () => {
+            const productName = document.getElementById('productName').value;
+            if (!productName) {
+                alert('กรุณาใส่ชื่อสินค้าก่อนนะเพื่อน');
+                return;
+            }
+            alert('กำลังสร้างแคปชั่นสำหรับ ' + productName + '...');
+        });
+    }
+    </script>
+</body>
+</html>
